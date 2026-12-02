@@ -1,0 +1,40 @@
+[project]
+name = "ai-nexus"
+version = "0.1.0"
+description = "A secure AI chatbot backend"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "alembic>=1.20.1",
+    "asyncpg>=0.32.0",
+    "fastapi>=0.165.0",
+    "groq>=1.7.0",
+    "httpx>=0.29.0",
+    "pgvector>=0.5.1",
+    "pwdlib[argon2]>=0.4.2",
+    "pydantic-settings>=2.16.3",
+    "pydantic[email]>=2.14.4",
+    "pyjwt>=2.15.1",
+    "redis>=8.2.0",
+    "sqlalchemy[asyncio]>=2.1.9",
+    "uvicorn[standard]>=0.55.0",
+]
+
+[project.scripts]
+ai-nexus = "ai_nexus:main"
+
+[build-system]
+requires = ["uv_build>=0.13.10,<0.14.0"]
+build-backend = "uv_build"
+
+[tool.uv.workspace]
+members = [
+    "ai-nexus",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+    "pytest-asyncio>=1.5.0",
+    "ruff>=0.17.6",
+]
