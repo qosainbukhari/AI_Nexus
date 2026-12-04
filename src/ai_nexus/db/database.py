@@ -1,0 +1,45 @@
+import ssl
+from collections.abc import AsyncGenerator
+
+from sqlalchemy.engine import make_url
+from sqlalchemy.ext.asyncio import (
+    AsyncSession,
+    async_sessionmaker,
+    create_async_engine,
+)
+
+from ai_nexus.core.config import get_settings
+
+settings = get_settings()
+
+database_url = make_url(settings.database_url.get_secret_value())
+
+database_url = database_url.set(drivername="postgresql+asyncpg")
+
+database_url = database_url.difference_update_query(["sslmode", "channel_binding"])
+
+ssl_context = ssl.create_default_context()
+
+engine = create_async_engine(
+    database_url,
+    connect_args={"ssl": ssl_context},
+    echo=False,
+    hide_parameters=True,
+    pool_size=5,
+    max_overflow=5,
+    pool_timeout=30,
+    pool_recycle=1800,
+    pool_pre_ping=True,
+)
+
+AsyncSessionLocal = async_sessionmaker(
+    bind=engine,
+    class_=AsyncSession,
+    expire_on_commit=False,
+    autoflush=False,
+)
+
+
+async def get_db() -> AsyncGenerator[AsyncSession, None]:
+    async with AsyncSessionLocal() as session:
+        yield session
