@@ -1,5 +1,6 @@
 import uuid
 from datetime import datetime
+from typing import TYPE_CHECKING
 
 from sqlalchemy import (
     CheckConstraint,
@@ -11,9 +12,13 @@ from sqlalchemy import (
     Uuid,
     func,
 )
-from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from ai_nexus.db.base import Base
+
+if TYPE_CHECKING:
+    from ai_nexus.models.api_key import ApiKey
+    from ai_nexus.models.user import User
 
 
 class UsageLog(Base):
@@ -96,4 +101,12 @@ class UsageLog(Base):
         DateTime(timezone=True),
         server_default=func.now(),
         nullable=False,
+    )
+    user: Mapped["User"] = relationship(
+        back_populates="usage_logs",
+        lazy="raise",
+    )
+    api_key: Mapped["ApiKey | None"] = relationship(
+        back_populates="usage_logs",
+        lazy="raise",
     )

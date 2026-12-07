@@ -1,5 +1,6 @@
 import uuid
 from datetime import datetime
+from typing import TYPE_CHECKING
 
 from sqlalchemy import (
     Boolean,
@@ -10,9 +11,13 @@ from sqlalchemy import (
     Uuid,
     func,
 )
-from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from ai_nexus.db.base import Base
+
+if TYPE_CHECKING:
+    from ai_nexus.models.usage_log import UsageLog
+    from ai_nexus.models.user import User
 
 
 class ApiKey(Base):
@@ -69,4 +74,13 @@ class ApiKey(Base):
     last_used_at: Mapped[datetime | None] = mapped_column(
         DateTime(timezone=True),
         nullable=True,
+    )
+    user: Mapped["User"] = relationship(
+        back_populates="api_keys",
+        lazy="raise",
+    )
+    usage_logs: Mapped[list["UsageLog"]] = relationship(
+        back_populates="api_key",
+        passive_deletes=True,
+        lazy="raise",
     )

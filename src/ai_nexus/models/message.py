@@ -1,5 +1,6 @@
 import uuid
 from datetime import datetime
+from typing import TYPE_CHECKING
 
 from pgvector.sqlalchemy import Vector
 from sqlalchemy import (
@@ -12,9 +13,12 @@ from sqlalchemy import (
     Uuid,
     func,
 )
-from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from ai_nexus.db.base import Base
+
+if TYPE_CHECKING:
+    from ai_nexus.models.conversation import Conversation
 
 
 class Message(Base):
@@ -68,4 +72,8 @@ class Message(Base):
         DateTime(timezone=True),
         server_default=func.now(),
         nullable=False,
+    )
+    conversation: Mapped["Conversation"] = relationship(
+        back_populates="messages",
+        lazy="raise",
     )

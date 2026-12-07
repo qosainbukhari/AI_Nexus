@@ -1,9 +1,17 @@
+import logging
+
 from fastapi import FastAPI
 
 from ai_nexus.api.v1.router import api_router
 from ai_nexus.core.config import get_settings
+from ai_nexus.core.exception_handlers import register_exception_handlers
+from ai_nexus.core.logging import setup_logging
 
 settings = get_settings()
+
+setup_logging()
+
+logger = logging.getLogger(__name__)
 
 app = FastAPI(
     title=settings.app_name,
@@ -12,7 +20,14 @@ app = FastAPI(
     description="AI Nexus - AI-powered chatbot backend",
 )
 
-app.include_router(api_router, prefix=settings.api_v1_prefix)
+register_exception_handlers(app)
+
+app.include_router(
+    api_router,
+    prefix=settings.api_v1_prefix,
+)
+
+logger.info("AI Nexus application initialized")
 
 
 @app.get("/")

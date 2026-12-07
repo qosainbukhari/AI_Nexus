@@ -1,5 +1,6 @@
 import uuid
 from datetime import datetime
+from typing import TYPE_CHECKING
 
 from sqlalchemy import (
     DateTime,
@@ -10,9 +11,12 @@ from sqlalchemy import (
     Uuid,
     func,
 )
-from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from ai_nexus.db.base import Base
+
+if TYPE_CHECKING:
+    from ai_nexus.models.user import User
 
 
 class OAuthConnection(Base):
@@ -79,4 +83,8 @@ class OAuthConnection(Base):
         server_default=func.now(),
         onupdate=func.now(),
         nullable=False,
+    )
+    user: Mapped["User"] = relationship(
+        back_populates="oauth_connections",
+        lazy="raise",
     )
