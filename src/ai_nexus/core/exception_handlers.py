@@ -27,6 +27,7 @@ async def app_exception_handler(
                 "message": exc.message,
             },
         },
+        headers=({"WWW-Authenticate": "Bearer"} if exc.status_code == 401 else None),
     )
 
 

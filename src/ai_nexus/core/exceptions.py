@@ -28,3 +28,15 @@ class ConflictException(AppException):
             status_code=409,
             error_code="RESOURCE_CONFLICT",
         )
+
+
+class UnauthorizedException(AppException):
+    def __init__(
+        self,
+        message: str = "Invalid email or password",
+    ):
+        super().__init__(
+            message=message,
+            status_code=401,
+            error_code="UNAUTHORIZED",
+        )
