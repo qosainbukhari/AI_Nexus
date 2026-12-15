@@ -39,3 +39,33 @@ class UserRepository:
         await self.session.refresh(user)
 
         return user
+
+
+async def get_all(
+    self,
+    limit: int = 20,
+    offset: int = 0,
+) -> list[User]:
+    stmt = (
+        select(User)
+        .order_by(User.created_at.desc(), User.id.desc())
+        .limit(limit)
+        .offset(offset)
+    )
+
+    result = await self.session.execute(stmt)
+
+    return list(result.scalars().all())
+
+
+async def update_status(
+    self,
+    user: User,
+    is_active: bool,
+) -> User:
+    user.is_active = is_active
+
+    await self.session.flush()
+    await self.session.refresh(user)
+
+    return user

@@ -40,3 +40,15 @@ class UnauthorizedException(AppException):
             status_code=401,
             error_code="UNAUTHORIZED",
         )
+
+
+class ForbiddenException(AppException):
+    def __init__(
+        self,
+        message: str = "Insufficient permissions",
+    ):
+        super().__init__(
+            message=message,
+            status_code=403,
+            error_code="FORBIDDEN",
+        )
