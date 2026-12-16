@@ -1,6 +1,7 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { FormEvent, KeyboardEvent } from 'react'
-import { useNavigate, useParams } from 'react-router-dom'
+import { useNavigate, useOutletContext, useParams } from 'react-router-dom'
+import type { LayoutContext } from '../components/Layout'
 import { api, errorMessage } from '../api/client'
 import type { ChatResponse, Conversation, Message, SourceChunk } from '../api/types'
 import Markdown from '../components/Markdown'
@@ -14,7 +15,7 @@ export default function ChatPage() {
   const { conversationId } = useParams()
   const navigate = useNavigate()
 
-  const [conversations, setConversations] = useState<Conversation[]>([])
+  const { conversations, reloadConversations: loadConversations } = useOutletContext<LayoutContext>()
   const [messages, setMessages] = useState<ChatMessage[]>([])
   const [draft, setDraft] = useState('')
   const [useDocuments, setUseDocuments] = useState(false)
@@ -23,14 +24,6 @@ export default function ChatPage() {
   const bottomRef = useRef<HTMLDivElement>(null)
 
   const active = conversations.find((c) => c.id === conversationId)
-
-  const loadConversations = useCallback(async () => {
-    setConversations(await api<Conversation[]>('/conversations', { query: { limit: 100 } }))
-  }, [])
-
-  useEffect(() => {
-    loadConversations().catch((err) => setError(errorMessage(err)))
-  }, [loadConversations])
 
   useEffect(() => {
     setError(null)
@@ -103,46 +96,8 @@ export default function ChatPage() {
     }
   }
 
-  const rename = async (conversation: Conversation) => {
-    const title = window.prompt('Rename conversation', conversation.title)?.trim()
-    if (!title || title === conversation.title) return
-    try {
-      await api(`/conversations/${conversation.id}`, { method: 'PATCH', body: { title } })
-      await loadConversations()
-    } catch (err) {
-      setError(errorMessage(err))
-    }
-  }
-
-  const remove = async (conversation: Conversation) => {
-    if (!window.confirm(`Delete "${conversation.title}"? This cannot be undone.`)) return
-    try {
-      await api(`/conversations/${conversation.id}`, { method: 'DELETE' })
-      if (conversation.id === conversationId) navigate('/chat')
-      await loadConversations()
-    } catch (err) {
-      setError(errorMessage(err))
-    }
-  }
-
   return (
     <div className="chat">
-      <aside className="conv-list">
-        <div className="conv-list-header">
-          <button className="btn btn-block" onClick={() => navigate('/chat')}>New conversation</button>
-        </div>
-        <div className="conv-items">
-          {conversations.length === 0 && <p className="hint" style={{ padding: 8 }}>No conversations yet.</p>}
-          {conversations.map((c) => (
-            <div key={c.id} className={`conv-item${c.id === conversationId ? ' active' : ''}`}>
-              <button className="title" title={c.title} onClick={() => navigate(`/chat/${c.id}`)}>{c.title}</button>
-              <button className="btn btn-ghost btn-sm" title="Rename" onClick={() => void rename(c)}>Edit</button>
-              <button className="btn btn-ghost btn-sm btn-danger" title="Delete" onClick={() => void remove(c)}>Del</button>
-            </div>
-          ))}
-        </div>
-      </aside>
-
       <section className="chat-main">
         <header className="chat-header">
           <h2>{active?.title ?? 'New conversation'}</h2>

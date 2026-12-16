@@ -224,3 +224,28 @@ tr:last-child td { border-bottom: none; }
 .conv-item.active { background: rgba(255,255,255,.1); }
 .conv-item.active button.title { color: #fff; }
 .conv-item button:not(.title) { color: #94a3b8; }
+
+/* ---- ChatGPT-style single sidebar ---- */
+.shell { grid-template-columns: 260px minmax(0, 1fr); }
+.chat { grid-template-columns: minmax(0, 1fr); }
+.sidebar { padding: 14px 10px; gap: 2px; min-height: 0; overflow: hidden; }
+.new-chat { text-align: left; padding: 9px 10px; margin-bottom: 6px; border-radius: 8px; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.14); color: #fff; cursor: pointer; font: inherit; font-weight: 500; }
+.new-chat:hover { background: rgba(255,255,255,.12); }
+.side-section { margin: 16px 10px 6px; font-size: .75rem; font-weight: 600; text-transform: uppercase; letter-spacing: .05em; color: #64748b; }
+.side-chats { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 1px; }
+.side-empty { padding: 4px 10px; color: #64748b; font-size: .87rem; }
+.side-chat { display: flex; align-items: center; border-radius: 8px; }
+.side-chat:hover { background: rgba(255,255,255,.06); }
+.side-chat.active { background: rgba(255,255,255,.11); }
+.side-chat-title { flex: 1; min-width: 0; text-align: left; background: none; border: none; color: #cbd5e1; padding: 8px 10px; font: inherit; font-size: .9rem; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.side-chat.active .side-chat-title { color: #fff; }
+.side-chat-actions { display: none; padding-right: 4px; }
+.side-chat:hover .side-chat-actions, .side-chat.active .side-chat-actions { display: flex; }
+.side-chat-actions button { background: none; border: none; color: #94a3b8; cursor: pointer; padding: 4px 5px; font-size: .85rem; border-radius: 4px; }
+.side-chat-actions button:hover { color: #fff; background: rgba(255,255,255,.1); }
+.sidebar .sidebar-footer { margin-top: 8px; padding: 10px 0 0; border-top: 1px solid rgba(255,255,255,.08); display: flex; flex-direction: column; gap: 6px; }
+.side-user { padding: 4px 10px; }
+.side-user-name { color: #fff; font-weight: 500; font-size: .9rem; }
+.side-user-email { color: #94a3b8; font-size: .8rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sidebar .side-signout { text-align: left; padding: 8px 10px; border-radius: 8px; background: none; border: none; color: #cbd5e1; font: inherit; font-size: .9rem; cursor: pointer; }
+.sidebar .side-signout:hover { background: rgba(255,255,255,.06); color: #fff; }
