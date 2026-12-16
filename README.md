@@ -57,6 +57,27 @@ No API creates admins; this is deliberate. Promote a user directly in the databa
 UPDATE users SET role = 'admin' WHERE email = 'you@example.com';
 ```
 
+## Frontend (React)
+
+The `frontend/` folder holds a React + TypeScript app built with Vite. It has these pages:
+
+- **Sign-in:** email and password, or GitHub/Google.
+- **Chat:** conversations, with a "Use my documents" switch for RAG and source badges on answers.
+- **Documents:** upload text or .txt/.md files, and run semantic search over documents or chat history.
+- **Settings:** profile, password, usage, API keys, connected accounts, and "sign out everywhere".
+- **Admin:** list users and suspend accounts.
+
+```bash
+cd frontend
+npm install
+npm run dev        # http://localhost:5173 (needs the API on :8000)
+npm run build      # production build in frontend/dist
+```
+
+In development, Vite forwards `/api` to `http://localhost:8000`, so CORS isn't involved. When the frontend is deployed separately, set `VITE_API_BASE_URL` (see `frontend/.env.example`) and add the frontend's address to the backend's `CORS_ORIGINS`.
+
+**How the frontend handles tokens.** The access token is kept only in memory. The refresh token is stored in `localStorage`, so a page reload keeps you signed in. Refreshes are serialized across browser tabs with a Web Lock, so the backend's reuse detection never logs you out by accident. Model output is rendered as Markdown without raw HTML.
+
 ## Configuration
 
 All settings live in `.env`. See [`.env.example`](.env.example) for every option with comments. Key points:

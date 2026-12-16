@@ -86,7 +86,10 @@ class Settings(BaseSettings):
     api_key_max_per_user: int = Field(default=10, gt=0)
 
     # OAuth
-    oauth_redirect_base_url: str = "http://localhost:8000"
+    # Where the provider sends the user back. Points at the frontend page,
+    # which forwards code+state to GET /auth/oauth/{provider}/callback.
+    # Register exactly this URL (with the provider name) at GitHub/Google.
+    oauth_redirect_url_template: str = "http://localhost:5173/oauth/{provider}/callback"
     # Fernet key used to encrypt provider tokens at rest.
     oauth_token_encryption_key: SecretStr | None = None
     github_client_id: str | None = None

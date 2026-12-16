@@ -53,9 +53,7 @@ class OAuthService:
 
     @staticmethod
     def _redirect_uri(provider: str) -> str:
-        base = get_settings().oauth_redirect_base_url.rstrip("/")
-        prefix = get_settings().api_v1_prefix
-        return f"{base}{prefix}/auth/oauth/{provider}/callback"
+        return get_settings().oauth_redirect_url_template.format(provider=provider)
 
     @staticmethod
     def _state_key(state: str) -> str:
