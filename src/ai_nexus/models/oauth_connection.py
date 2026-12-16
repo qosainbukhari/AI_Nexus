@@ -28,6 +28,12 @@ class OAuthConnection(Base):
             "provider",
             name="uq_oauth_user_provider",
         ),
+        # One external account can belong to only one AI Nexus user.
+        UniqueConstraint(
+            "provider",
+            "provider_account_id",
+            name="uq_oauth_provider_account",
+        ),
     )
 
     id: Mapped[uuid.UUID] = mapped_column(
@@ -52,6 +58,7 @@ class OAuthConnection(Base):
         nullable=False,
     )
 
+    # Provider tokens are stored encrypted (Fernet), never in plain text.
     access_token: Mapped[str] = mapped_column(
         Text,
         nullable=False,

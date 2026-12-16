@@ -2,10 +2,12 @@ import uuid
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, Query, status
+from redis.asyncio import Redis
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ai_nexus.db.database import get_db
 from ai_nexus.dependencies.authorization import require_admin
+from ai_nexus.dependencies.redis import get_redis
 from ai_nexus.models.user import User
 from ai_nexus.schemas.user import (
     UserResponse,
@@ -69,8 +71,9 @@ async def update_user_status(
     data: UserStatusUpdate,
     admin: Annotated[User, Depends(require_admin)],
     session: Annotated[AsyncSession, Depends(get_db)],
+    redis: Annotated[Redis, Depends(get_redis)],
 ) -> UserResponse:
-    service = AdminService(session)
+    service = AdminService(session, redis)
 
     user = await service.update_user_status(
         user_id=user_id,

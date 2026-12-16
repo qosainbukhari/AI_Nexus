@@ -15,7 +15,7 @@ from sqlalchemy import (
 )
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
-from ai_nexus.db.base import Base
+from ai_nexus.db.base import EMBEDDING_DIMENSIONS, Base
 
 if TYPE_CHECKING:
     from ai_nexus.models.conversation import Conversation
@@ -33,6 +33,12 @@ class Message(Base):
         CheckConstraint(
             "role IN ('user', 'assistant')",
             name="ck_messages_role",
+        ),
+        Index(
+            "ix_messages_embedding_hnsw",
+            "embedding",
+            postgresql_using="hnsw",
+            postgresql_ops={"embedding": "vector_cosine_ops"},
         ),
     )
 
@@ -64,7 +70,7 @@ class Message(Base):
     )
 
     embedding: Mapped[list[float] | None] = mapped_column(
-        Vector(384),
+        Vector(EMBEDDING_DIMENSIONS),
         nullable=True,
     )
 

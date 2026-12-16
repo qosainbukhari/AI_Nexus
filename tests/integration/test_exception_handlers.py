@@ -75,3 +75,26 @@ def test_unexpected_exception():
             "message": "An unexpected error occurred",
         },
     }
+
+
+@app.get("/items/{item_id}")
+async def get_item(item_id: int):
+    return {"item_id": item_id}
+
+
+def test_validation_error_format():
+    response = client.get("/items/not-a-number")
+
+    assert response.status_code == 422
+    body = response.json()
+    assert body["success"] is False
+    assert body["error"]["code"] == "VALIDATION_ERROR"
+    assert body["error"]["details"][0]["loc"] == ["path", "item_id"]
+    assert "input" not in body["error"]["details"][0]
+
+
+def test_unknown_route_uses_error_format():
+    response = client.get("/does-not-exist")
+
+    assert response.status_code == 404
+    assert response.json()["error"]["code"] == "HTTP_ERROR"

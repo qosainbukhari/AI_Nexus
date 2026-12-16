@@ -3,7 +3,7 @@ import math
 import secrets
 import uuid
 from datetime import UTC, datetime, timedelta
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 import jwt
 from jwt.exceptions import InvalidTokenError
@@ -12,6 +12,9 @@ from starlette.concurrency import run_in_threadpool
 
 from ai_nexus.core.config import get_settings
 from ai_nexus.core.exceptions import UnauthorizedException
+
+if TYPE_CHECKING:
+    from cryptography.fernet import Fernet
 
 password_hash = PasswordHash.recommended()
 
@@ -118,3 +121,52 @@ def get_remaining_token_ttl(
     remaining_seconds = expires_at - current_time
 
     return max(0, math.ceil(remaining_seconds))
+
+
+# ---------------------------------------------------------------------------
+# API keys
+# ---------------------------------------------------------------------------
+
+API_KEY_PREFIX = "nxk_"
+API_KEY_DISPLAY_PREFIX_LENGTH = 12
+
+
+def generate_api_key() -> str:
+    """Return a new random API key, e.g. ``nxk_3b9...``.
+
+    32 random bytes (256 bits) make guessing impossible, which is why a fast
+    SHA-256 hash is enough for storage (unlike passwords, which need Argon2).
+    """
+    return f"{API_KEY_PREFIX}{secrets.token_urlsafe(32)}"
+
+
+def hash_api_key(api_key: str) -> str:
+    return hashlib.sha256(api_key.encode("utf-8")).hexdigest()
+
+
+def api_key_display_prefix(api_key: str) -> str:
+    return api_key[:API_KEY_DISPLAY_PREFIX_LENGTH]
+
+
+# ---------------------------------------------------------------------------
+# Encryption of third-party secrets (OAuth provider tokens)
+# ---------------------------------------------------------------------------
+
+
+def _get_fernet() -> "Fernet":
+    from cryptography.fernet import Fernet
+
+    key = get_settings().oauth_token_encryption_key
+
+    if key is None:
+        raise RuntimeError("OAUTH_TOKEN_ENCRYPTION_KEY is not configured")
+
+    return Fernet(key.get_secret_value().encode("utf-8"))
+
+
+def encrypt_secret(value: str) -> str:
+    return _get_fernet().encrypt(value.encode("utf-8")).decode("utf-8")
+
+
+def decrypt_secret(value: str) -> str:
+    return _get_fernet().decrypt(value.encode("utf-8")).decode("utf-8")

@@ -34,3 +34,17 @@ class UserStatusUpdate(BaseModel):
     is_active: bool
 
     model_config = ConfigDict(extra="forbid")
+
+
+class UserUpdate(BaseModel):
+    name: str = Field(min_length=2, max_length=100)
+
+    model_config = ConfigDict(extra="forbid")
+
+
+class PasswordChange(BaseModel):
+    # Optional only for OAuth-only accounts that have never set a password.
+    current_password: str | None = Field(default=None, min_length=1, max_length=128)
+    new_password: str = Field(min_length=8, max_length=128)
+
+    model_config = ConfigDict(extra="forbid")

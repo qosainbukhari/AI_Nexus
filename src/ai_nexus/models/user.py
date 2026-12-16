@@ -10,6 +10,7 @@ from ai_nexus.db.base import Base
 if TYPE_CHECKING:
     from ai_nexus.models.api_key import ApiKey
     from ai_nexus.models.conversation import Conversation
+    from ai_nexus.models.document import Document
     from ai_nexus.models.oauth_connection import OAuthConnection
     from ai_nexus.models.usage_log import UsageLog
 
@@ -40,9 +41,10 @@ class User(Base):
         nullable=False,
     )
 
-    hashed_password: Mapped[str] = mapped_column(
+    # NULL for accounts created through OAuth that never set a password.
+    hashed_password: Mapped[str | None] = mapped_column(
         Text,
-        nullable=False,
+        nullable=True,
     )
 
     role: Mapped[str] = mapped_column(
@@ -90,6 +92,12 @@ class User(Base):
         lazy="raise",
     )
     oauth_connections: Mapped[list["OAuthConnection"]] = relationship(
+        back_populates="user",
+        cascade="all, delete-orphan",
+        passive_deletes=True,
+        lazy="raise",
+    )
+    documents: Mapped[list["Document"]] = relationship(
         back_populates="user",
         cascade="all, delete-orphan",
         passive_deletes=True,

@@ -1,10 +1,12 @@
 import logging
 
 from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
 
 from ai_nexus.api.v1.router import api_router
 from ai_nexus.core.config import get_settings
 from ai_nexus.core.exception_handlers import register_exception_handlers
+from ai_nexus.core.lifespan import lifespan
 from ai_nexus.core.logging import setup_logging
 
 settings = get_settings()
@@ -18,7 +20,17 @@ app = FastAPI(
     version=settings.app_version,
     debug=settings.debug,
     description="AI Nexus - AI-powered chatbot backend",
+    lifespan=lifespan,
 )
+
+if settings.cors_origins:
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=settings.cors_origins,
+        allow_credentials=True,
+        allow_methods=["GET", "POST", "PATCH", "DELETE"],
+        allow_headers=["Authorization", "Content-Type", "X-API-Key"],
+    )
 
 register_exception_handlers(app)
 

@@ -18,11 +18,14 @@ database_url = database_url.set(drivername="postgresql+asyncpg")
 
 database_url = database_url.difference_update_query(["sslmode", "channel_binding"])
 
-ssl_context = ssl.create_default_context()
+connect_args: dict[str, object] = {}
+
+if settings.database_ssl:
+    connect_args["ssl"] = ssl.create_default_context()
 
 engine = create_async_engine(
     database_url,
-    connect_args={"ssl": ssl_context},
+    connect_args=connect_args,
     echo=False,
     hide_parameters=True,
     pool_size=5,

@@ -1,42 +1,51 @@
 from unittest.mock import AsyncMock, patch
 
-from fastapi.testclient import TestClient
 
-from ai_nexus.main import app
-
-client = TestClient(app)
-
-
-def test_root_endpoint():
-    response = client.get("/")
+async def test_root_endpoint(client):
+    response = await client.get("http://test/")
 
     assert response.status_code == 200
-    assert "message" in response.json()
-    assert "version" in response.json()
+    assert {"message", "version"} <= response.json().keys()
 
 
-def test_liveness_endpoint():
-    response = client.get("/api/v1/health/live")
+async def test_liveness_endpoint(client):
+    response = await client.get("/health/live")
 
     assert response.status_code == 200
     assert response.json() == {"status": "alive"}
 
 
-def test_readiness_database_unavailable():
-    with patch("ai_nexus.api.v1.routes.health.AsyncSessionLocal") as mock_factory:
-        mock_session = AsyncMock()
+async def test_readiness_all_connected(client):
+    response = await client.get("/health/ready")
 
-        mock_factory.return_value.__aenter__.return_value = mock_session
+    assert response.status_code == 200
+    assert response.json() == {
+        "status": "ready",
+        "database": "connected",
+        "redis": "connected",
+    }
 
-        mock_session.execute.side_effect = TimeoutError("Database connection timed out")
 
-        response = client.get("/api/v1/health/ready")
+async def test_readiness_database_unavailable(client):
+    with patch("ai_nexus.api.v1.routes.health.AsyncSessionLocal") as factory:
+        session = AsyncMock()
+        factory.return_value.__aenter__.return_value = session
+        session.execute.side_effect = TimeoutError("Database connection timed out")
 
-        assert response.status_code == 503
+        response = await client.get("/health/ready")
 
-        assert response.json() == {
-            "status": "not_ready",
-            "database": "unavailable",
-        }
+    assert response.status_code == 503
+    assert response.json() == {
+        "status": "not_ready",
+        "database": "unavailable",
+        "redis": "connected",
+    }
 
-        mock_session.execute.assert_awaited_once()
+
+async def test_readiness_redis_unavailable(client, redis):
+    redis.ping = AsyncMock(side_effect=ConnectionError("down"))
+
+    response = await client.get("/health/ready")
+
+    assert response.status_code == 503
+    assert response.json()["redis"] == "unavailable"
