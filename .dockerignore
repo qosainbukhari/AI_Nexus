@@ -1,0 +1,14 @@
+.env
+.env.*
+.venv
+**/__pycache__
+.pytest_cache
+.ruff_cache
+.mypy_cache
+logs
+tests
+frontend
+docs
+deploy
+file.py
+check_*.py

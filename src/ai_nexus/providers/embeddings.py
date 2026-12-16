@@ -18,6 +18,9 @@ if TYPE_CHECKING:
 
 logger = logging.getLogger(__name__)
 
+# Small batches keep peak memory low (free hosts have ~512 MB RAM).
+EMBED_BATCH_SIZE = 16
+
 
 class EmbeddingProvider(Protocol):
     model_name: str
@@ -69,7 +72,7 @@ class FastEmbedProvider:
 
     def _embed_documents_sync(self, texts: Sequence[str]) -> list[list[float]]:
         model = self._get_model()
-        return self._check([v.tolist() for v in model.passage_embed(list(texts))])
+        return self._check([v.tolist() for v in model.passage_embed(list(texts), batch_size=EMBED_BATCH_SIZE)])
 
     def _embed_query_sync(self, text: str) -> list[float]:
         model = self._get_model()

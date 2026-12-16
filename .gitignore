@@ -17,3 +17,5 @@ dist/
 
 logs/
 *.log
+# deployment marker
+deploy/.jwt_set

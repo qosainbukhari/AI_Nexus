@@ -27,7 +27,8 @@ class Settings(BaseSettings):
     database_ssl: bool = True
 
     # JWT configuration
-    jwt_secret_key: SecretStr = Field(min_length=64)
+    # HS256 needs at least 256 bits of key: 32+ random characters.
+    jwt_secret_key: SecretStr = Field(min_length=32)
     jwt_algorithm: Literal["HS256"] = "HS256"
 
     access_token_expire_minutes: int = Field(default=15, gt=0)
