@@ -1,0 +1,16 @@
+# Runtime dependencies only (no dev/test tools), kept small for Vercel's
+# function size limit. Versions match uv.lock.
+fastapi==0.165.0
+pydantic[email]==2.14.4
+pydantic-settings==2.16.3
+sqlalchemy[asyncio]==2.1.9
+asyncpg==0.32.0
+pgvector==0.5.1
+redis==8.2.0
+pyjwt==2.15.1
+pwdlib[argon2]==0.4.2
+groq==1.7.0
+httpx==0.29.0
+fastembed==0.10.0
+onnxruntime==1.20.1
+cryptography==51.0.1

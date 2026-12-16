@@ -72,7 +72,12 @@ class FastEmbedProvider:
 
     def _embed_documents_sync(self, texts: Sequence[str]) -> list[list[float]]:
         model = self._get_model()
-        return self._check([v.tolist() for v in model.passage_embed(list(texts), batch_size=EMBED_BATCH_SIZE)])
+        return self._check(
+            [
+                v.tolist()
+                for v in model.passage_embed(list(texts), batch_size=EMBED_BATCH_SIZE)
+            ]
+        )
 
     def _embed_query_sync(self, text: str) -> list[float]:
         model = self._get_model()

@@ -129,6 +129,22 @@ The tests never touch your real services:
 
 The test run also applies the real Alembic migrations (up, down, then up again). It checks that they match the models exactly.
 
+## Deployment (Vercel)
+
+The frontend and the API are deployed together as one Vercel project, so the browser calls the API on the same origin (`/api/v1`) and no CORS setup is needed. Live: https://ai-nexus-opal-eta.vercel.app
+
+```bash
+python deploy/build_vercel.py                  # assembles .vercel-build/
+npx vercel deploy --prod --cwd .vercel-build   # deploys it
+```
+
+- `deploy/vercel/api/index.py` is the serverless entry point. It routes `/api/*` to FastAPI and points model caches to `/tmp`, the only writable folder.
+- `deploy/vercel/requirements.txt` lists runtime dependencies only.
+- On Vercel (`VERCEL=1`) the app runs in serverless mode: no connection pool, per-request Redis and Groq clients, console-only logging, and the client IP taken from `X-Real-IP` for rate limiting.
+- Production environment variables are set in the Vercel project: `DATABASE_URL`, `REDIS_URL`, `GROQ_API_KEY`, `JWT_SECRET_KEY`, `JWT_ISSUER`, `JWT_AUDIENCE`, `APP_ENV=production`.
+- Run database migrations from your machine (`uv run alembic upgrade head`) before deploying schema changes.
+- The first semantic search after a cold start downloads the embedding model (about 15 s); later requests are fast.
+
 ## Documentation
 
 - [docs/architecture.md](docs/architecture.md): layers, request flow, security design, Redis key layout and RAG pipeline.

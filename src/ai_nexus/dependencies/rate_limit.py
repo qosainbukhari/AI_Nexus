@@ -39,6 +39,13 @@ async def _enforce(redis: Redis, scope: str, identity: str, limit: int) -> None:
 
 
 def _client_ip(request: Request) -> str:
+    if get_settings().serverless:
+        # Vercel's edge sets X-Real-IP to the caller's address (clients
+        # cannot spoof it there).
+        real_ip = request.headers.get("x-real-ip")
+        if real_ip:
+            return real_ip
+
     # Behind a reverse proxy run uvicorn with --proxy-headers so this is the
     # real client address, not the proxy's.
     return request.client.host if request.client else "unknown"

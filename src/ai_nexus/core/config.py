@@ -14,6 +14,10 @@ class Settings(BaseSettings):
     debug: bool = False
     api_v1_prefix: str = "/api/v1"
 
+    # Serverless (e.g. Vercel): no long-lived pools, no lifespan, console
+    # logging only, client IP from the platform's proxy headers.
+    serverless: bool = Field(default_factory=lambda: bool(os.getenv("VERCEL")))
+
     # Browser origins allowed to call the API (the future frontend).
     # In .env use JSON: CORS_ORIGINS=["http://localhost:3000"]
     cors_origins: list[str] = Field(default_factory=list)

@@ -7,6 +7,7 @@ from sqlalchemy.ext.asyncio import (
     async_sessionmaker,
     create_async_engine,
 )
+from sqlalchemy.pool import NullPool
 
 from ai_nexus.core.config import get_settings
 
@@ -23,17 +24,28 @@ connect_args: dict[str, object] = {}
 if settings.database_ssl:
     connect_args["ssl"] = ssl.create_default_context()
 
-engine = create_async_engine(
-    database_url,
-    connect_args=connect_args,
-    echo=False,
-    hide_parameters=True,
-    pool_size=5,
-    max_overflow=5,
-    pool_timeout=30,
-    pool_recycle=1800,
-    pool_pre_ping=True,
-)
+if settings.serverless:
+    # Each short-lived function instance opens its own connection per
+    # request; a pool would outlive the event loop that created it.
+    engine = create_async_engine(
+        database_url,
+        connect_args=connect_args,
+        echo=False,
+        hide_parameters=True,
+        poolclass=NullPool,
+    )
+else:
+    engine = create_async_engine(
+        database_url,
+        connect_args=connect_args,
+        echo=False,
+        hide_parameters=True,
+        pool_size=5,
+        max_overflow=5,
+        pool_timeout=30,
+        pool_recycle=1800,
+        pool_pre_ping=True,
+    )
 
 AsyncSessionLocal = async_sessionmaker(
     bind=engine,

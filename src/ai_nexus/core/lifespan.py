@@ -49,6 +49,11 @@ def create_embedding_provider() -> FastEmbedProvider | None:
 
 @asynccontextmanager
 async def lifespan(app: FastAPI) -> AsyncIterator[None]:
+    if get_settings().serverless:
+        # Clients are created per request (see dependencies/).
+        yield
+        return
+
     redis_client = create_redis_client()
     llm = create_llm_provider()
 
