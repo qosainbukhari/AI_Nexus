@@ -9,7 +9,7 @@ from ai_nexus.dependencies.auth import get_access_token_payload, get_current_use
 from ai_nexus.dependencies.rate_limit import rate_limit_by_ip
 from ai_nexus.dependencies.redis import get_redis
 from ai_nexus.models.user import User
-from ai_nexus.providers.oauth import get_oauth_provider
+from ai_nexus.providers.oauth import configured_providers, get_oauth_provider
 from ai_nexus.schemas.oauth import OAuthAuthorizeResponse
 from ai_nexus.schemas.token import (
     LogoutRequest,
@@ -110,6 +110,12 @@ async def logout_all(
 # ---------------------------------------------------------------------------
 # OAuth (Stage 15)
 # ---------------------------------------------------------------------------
+
+
+@router.get("/oauth/providers", response_model=list[str])
+async def oauth_providers() -> list[str]:
+    """Which external sign-in providers are configured on this server."""
+    return configured_providers()
 
 
 @router.get(

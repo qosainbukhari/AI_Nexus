@@ -134,3 +134,11 @@ async def test_oauth_only_user_cannot_unlink_last_method(client, github):
 async def test_unsupported_provider(client):
     response = await client.get("/auth/oauth/myspace/authorize")
     assert response.status_code == 404
+
+
+async def test_configured_providers_listed(client):
+    response = await client.get("/auth/oauth/providers")
+
+    # conftest configures GitHub only.
+    assert response.status_code == 200
+    assert response.json() == ["github"]

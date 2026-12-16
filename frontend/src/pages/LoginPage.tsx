@@ -44,7 +44,6 @@ export default function LoginPage() {
             </div>
             <button className="btn btn-primary btn-block" disabled={busy}>{busy ? 'Signing in…' : 'Sign in'}</button>
           </form>
-          <div className="divider">or</div>
           <OAuthButtons onError={setError} />
         </div>
         <p className="hint" style={{ marginTop: 14, textAlign: 'center' }}>

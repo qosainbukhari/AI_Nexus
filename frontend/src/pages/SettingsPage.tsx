@@ -3,7 +3,7 @@ import type { FormEvent } from 'react'
 import { api, errorMessage } from '../api/client'
 import type { ApiKey, ApiKeyCreated, OAuthConnection, UsageSummary } from '../api/types'
 import { useAuth } from '../auth/AuthContext'
-import { startOAuth } from '../components/OAuthButtons'
+import { startOAuth, useOAuthProviders } from '../components/OAuthButtons'
 
 export default function SettingsPage() {
   return (
@@ -218,6 +218,7 @@ function ApiKeys() {
 }
 
 function Connections() {
+  const providers = useOAuthProviders()
   const [connections, setConnections] = useState<OAuthConnection[]>([])
   const [error, setError] = useState<string | null>(null)
 
@@ -248,7 +249,10 @@ function Connections() {
     <div className="card stack">
       <h2>Connected accounts</h2>
       {error && <div className="alert alert-error">{error}</div>}
-      {['github', 'google'].map((provider) => {
+      {providers.length === 0 && connections.length === 0 && (
+        <p className="hint">GitHub and Google sign-in are not configured on this server.</p>
+      )}
+      {[...new Set([...providers, ...connections.map((c) => c.provider)])].map((provider) => {
         const connection = connections.find((c) => c.provider === provider)
         return (
           <div key={provider} className="row-between">

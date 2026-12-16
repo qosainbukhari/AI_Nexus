@@ -1,10 +1,7 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { api, errorMessage } from '../api/client'
 
-const PROVIDERS = [
-  { id: 'github', label: 'GitHub' },
-  { id: 'google', label: 'Google' },
-]
+const LABELS: Record<string, string> = { github: 'GitHub', google: 'Google' }
 
 export async function startOAuth(provider: string, link = false) {
   const { authorization_url } = await api<{ authorization_url: string }>(
@@ -15,8 +12,24 @@ export async function startOAuth(provider: string, link = false) {
   window.location.assign(authorization_url)
 }
 
+/** Providers configured on the server; empty while loading or on error. */
+export function useOAuthProviders(): string[] {
+  const [providers, setProviders] = useState<string[]>([])
+
+  useEffect(() => {
+    api<string[]>('/auth/oauth/providers', { auth: false })
+      .then(setProviders)
+      .catch(() => setProviders([]))
+  }, [])
+
+  return providers
+}
+
 export default function OAuthButtons({ onError }: { onError: (message: string) => void }) {
+  const providers = useOAuthProviders()
   const [busy, setBusy] = useState<string | null>(null)
+
+  if (providers.length === 0) return null
 
   const start = async (provider: string) => {
     setBusy(provider)
@@ -29,12 +42,15 @@ export default function OAuthButtons({ onError }: { onError: (message: string) =
   }
 
   return (
-    <div className="stack" style={{ gap: 8 }}>
-      {PROVIDERS.map((p) => (
-        <button key={p.id} className="btn btn-block" disabled={busy !== null} onClick={() => void start(p.id)}>
-          {busy === p.id ? 'Redirecting…' : `Continue with ${p.label}`}
-        </button>
-      ))}
-    </div>
+    <>
+      <div className="divider">or</div>
+      <div className="stack" style={{ gap: 8 }}>
+        {providers.map((id) => (
+          <button key={id} className="btn btn-block" disabled={busy !== null} onClick={() => void start(id)}>
+            {busy === id ? 'Redirecting…' : `Continue with ${LABELS[id] ?? id}`}
+          </button>
+        ))}
+      </div>
+    </>
   )
 }

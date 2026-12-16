@@ -269,3 +269,18 @@ def get_oauth_provider(name: str) -> OAuthProvider:
         )
 
     raise ServiceUnavailableException(f"{name.title()} sign-in is not configured")
+
+
+def configured_providers() -> list[str]:
+    """Providers that are fully configured (used to show sign-in buttons)."""
+    settings = get_settings()
+
+    if settings.oauth_token_encryption_key is None:
+        return []
+
+    providers = []
+    if settings.github_client_id and settings.github_client_secret:
+        providers.append("github")
+    if settings.google_client_id and settings.google_client_secret:
+        providers.append("google")
+    return providers
