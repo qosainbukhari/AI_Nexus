@@ -8,7 +8,7 @@ The backend is complete, covering Stages 10 to 18.
 
 **Not started:** Docker, the React/Next.js frontend and deployment. These were intentionally deferred.
 
-**Next exact step:** run `uv run alembic upgrade head` against Neon, start the API, then make a Git checkpoint commit (10.12).
+**Next exact step:** Docker, then the frontend (both deferred until you ask).
 
 ## Stages
 
@@ -22,7 +22,7 @@ The backend is complete, covering Stages 10 to 18.
 | 10.9 Logout and revocation | Done | logout, logout-all, password change and suspension revoke sessions |
 | 10.10 Rate limiting | Done | Lua fixed window; auth by IP, AI by user; 429 + `Retry-After` |
 | 10.11 Caching | Done | Redis cache for query embeddings |
-| 10.12 Git checkpoint | **Pending** | Waiting for your go-ahead to commit |
+| 10.12 Git checkpoint | Done | Branch `feature/backend-complete` |
 | 11 Groq integration | Done, live-verified | `GroqProvider`, error mapping, usage logging, `POST /ai/complete` |
 | 12 Conversations and messages | Done | CRUD, ownership, history, AI replies |
 | 13 Semantic search and RAG | Done | fastembed, pgvector HNSW, chunking, grounded prompts, citations |
@@ -69,5 +69,6 @@ The backend is complete, covering Stages 10 to 18.
 | `uv run pytest` | all tests pass |
 | Live Groq call | `openai/gpt-oss-20b` answered in about 0.75 s |
 | Live Redis | rotate → `rotated`, reuse → `reused`, then → `revoked`; rate limit OK |
-| Neon migration `3c5a9e1f2b7d` | **not applied yet**. It was tested only on the embedded Postgres. |
+| Neon migration `3c5a9e1f2b7d` | applied; Neon is at head |
+| Live end-to-end run (real app) | ready → register → login → Groq chat → refresh 200 → reuse 401; test user deleted |
 | Real embedding model | about 12 s first load, 384 dimensions, related text 0.91 vs unrelated 0.46 |
